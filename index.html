@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Simcard">
+<meta name="theme-color" content="#3a8a4a">
+<title>Simcard</title>
+
+<!-- path RELATIVI: funzionano in qualsiasi sottocartella -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap">
+
+<style>
+:root{
+  --bg:#eef7ee;--bg2:#e0f0e0;--surface:#f5fbf5;--surface2:#dff0df;
+  --border:#b8dab8;--accent:#3a8a4a;--accent2:#5cb86c;
+  --accent-light:#a8d8a8;--text:#1e3d22;--text-dim:#6a9a6e;
+  --danger:#c0392b;--success:#27ae60;
+  --shadow:0 4px 20px rgba(58,138,74,.10);
+  --shadow-lg:0 8px 36px rgba(58,138,74,.18);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{font-family:'Nunito',system-ui,sans-serif;background:var(--bg);background-image:radial-gradient(ellipse at 10% 0%,#c8e6c8,transparent 55%),radial-gradient(ellipse at 90% 100%,#b8ddb8,transparent 50%);min-height:100dvh;color:var(--text);overflow-x:hidden;overscroll-behavior:none;}
+.offline-bar{background:#c0392b;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:7px;display:none;}
+.offline-bar.show{display:block;}
+header{background:rgba(245,251,245,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1.5px solid var(--border);padding:calc(12px + var(--sat)) 18px 12px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:9px;}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 2px 10px rgba(58,138,74,.28);flex-shrink:0;}
+.logo-text{font-family:'Playfair Display',serif;font-size:22px;color:var(--accent);letter-spacing:-.5px;}
+.logo-text em{font-style:italic;color:var(--accent2);}
+.header-actions{display:flex;gap:8px;}
+.icon-btn{width:42px;height:42px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border);color:var(--accent);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,transform .12s;}
+.icon-btn:active{transform:scale(.87);background:var(--border);}
+main{padding:18px 16px calc(96px + var(--sab)) 16px;max-width:600px;margin:0 auto;}
+.gallery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.gallery-title{font-size:12px;font-weight:800;color:var(--text-dim);text-transform:uppercase;letter-spacing:1.6px;}
+.card-count{background:var(--accent);color:#fff;font-size:11px;font-weight:800;padding:3px 11px;border-radius:20px;min-width:28px;text-align:center;}
+.cards-gallery{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.loyalty-card{border-radius:18px;aspect-ratio:85.6/53.98;position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);border:1.5px solid rgba(255,255,255,.3);will-change:transform;transform:translateZ(0);transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;animation:cardIn .32s cubic-bezier(.34,1.56,.64,1) both;-webkit-user-select:none;user-select:none;}
+.loyalty-card:active{transform:scale(.93) translateZ(0)!important;}
+@media(hover:hover){.loyalty-card:hover{transform:translateY(-4px) scale(1.025);box-shadow:var(--shadow-lg);}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.93);}to{opacity:1;transform:none;}}
+.card-bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .4s;}
+.loyalty-card:active .card-bg{transform:scale(1.05);}
+.card-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(145deg,rgba(0,0,0,.2),rgba(0,0,0,.03) 50%,rgba(0,0,0,.38));}
+.card-bg.no-image::before{content:'';position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23fff'/%3E%3Ccircle cx='5' cy='5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='5' cy='35' r='1.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='35' r='1.5' fill='%23fff'/%3E%3C/svg%3E");}
+.card-content{position:absolute;inset:0;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;z-index:2;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;}
+.card-emoji{font-size:19px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));line-height:1;}
+.card-delete-btn{background:rgba(0,0,0,.4);border:none;color:#fff;width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .2s;position:relative;}
+.card-delete-btn::after{content:'';position:absolute;inset:-6px;}
+@media(hover:hover){.loyalty-card:hover .card-delete-btn{opacity:1;}}
+.loyalty-card.show-delete .card-delete-btn{opacity:1;}
+.card-delete-btn:active{background:rgba(192,57,43,.85);}
+.card-name{font-family:'Playfair Display',serif;font-size:13px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-code-preview{font-size:9px;color:rgba(255,255,255,.72);letter-spacing:.8px;margin-top:2px;}
+.empty-state{text-align:center;padding:60px 20px;grid-column:1/-1;}
+.empty-leaf{font-size:54px;margin-bottom:14px;display:block;animation:sway 3s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+.empty-state h2{font-family:'Playfair Display',serif;font-size:23px;color:var(--accent);margin-bottom:8px;}
+.empty-state p{font-size:14px;color:var(--text-dim);line-height:1.65;}
+.fab{position:fixed;bottom:calc(24px + var(--sab));right:calc(20px + var(--sar));width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 26px rgba(58,138,74,.42);cursor:pointer;z-index:200;transition:transform .15s;}
+.fab:active{transform:scale(.86);}
+.modal-overlay{position:fixed;inset:0;background:rgba(20,50,24,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:300;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .28s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1.5px solid var(--border);border-radius:28px 28px 0 0;padding:18px 18px calc(24px + var(--sab)) 18px;width:100%;max-width:520px;max-height:91dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateY(100%);transition:transform .36s cubic-bezier(.32,.72,0,1);overscroll-behavior:contain;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:21px;color:var(--accent);margin-bottom:16px;}
+.form-group{margin-bottom:13px;}
+.form-label{display:block;font-size:11px;font-weight:800;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:1px;}
+.form-input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:16px;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+.form-input:focus{border-color:var(--accent2);}
+select.form-input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236a9a6e' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.form-divider{height:1px;background:var(--border);margin:14px 0;}
+.tabs{display:flex;gap:3px;background:var(--surface2);border-radius:13px;padding:3px;margin-bottom:16px;}
+.tab{flex:1;padding:10px;border-radius:10px;border:none;background:none;color:var(--text-dim);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--surface);color:var(--accent);border:1.5px solid var(--border);}
+.upload-area{border:2px dashed var(--border);border-radius:14px;padding:16px;text-align:center;cursor:pointer;background:var(--bg2);position:relative;overflow:hidden;min-height:90px;transition:border-color .2s,background .2s;}
+.upload-area:active{border-color:var(--accent2);background:var(--surface2);}
+.upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0;}
+.img-preview{width:100%;max-height:110px;object-fit:cover;border-radius:10px;display:none;pointer-events:none;}
+.upload-ph .up-icon{font-size:26px;margin-bottom:4px;}
+.upload-ph .up-text{font-size:13px;color:var(--text-dim);font-weight:700;}
+.upload-ph .up-sub{font-size:11px;color:var(--accent-light);margin-top:2px;}
+.btn-rm-img{display:none;margin-top:8px;background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:var(--danger);padding:6px 16px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;position:relative;z-index:2;}
+.emoji-row{display:flex;gap:7px;flex-wrap:wrap;}
+.emoji-btn{width:42px;height:42px;border-radius:11px;border:1.5px solid var(--border);background:var(--bg2);font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,border-color .15s,background .15s;}
+.emoji-btn.selected{border-color:var(--accent);background:rgba(92,184,108,.2);transform:scale(1.12);}
+.color-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.color-btn{width:34px;height:34px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;position:relative;}
+.color-btn::after{content:'';position:absolute;inset:-6px;}
+.color-btn.selected{border-color:var(--accent);transform:scale(1.2);}
+.btn-scan{width:100%;background:var(--bg2);border:2px dashed var(--accent-light);color:var(--accent);padding:14px;border-radius:13px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:13px;}
+#scanner-container{border-radius:13px;overflow:hidden;margin-bottom:13px;max-width:100%;}
+#scanner-container video{max-width:100%;border-radius:10px;}
+.scan-result{background:rgba(39,174,96,.1);border:1.5px solid var(--success);border-radius:11px;padding:11px 14px;font-size:13px;color:var(--success);margin-bottom:13px;display:none;font-weight:700;word-break:break-all;}
+.scan-result.show{display:block;}
+.btn-row{display:flex;gap:10px;margin-top:16px;}
+.btn{flex:1;padding:15px;border-radius:14px;border:none;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;min-height:52px;transition:transform .14s;}
+.btn:active{transform:scale(.95);}
+.btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 4px 14px rgba(58,138,74,.28);}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1.5px solid var(--border);}
+.ie-options{display:flex;flex-direction:column;gap:12px;margin-top:4px;}
+.ie-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .18s,transform .14s;}
+.ie-card:active{transform:scale(.97);background:var(--surface2);}
+.ie-icon{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.ie-title{font-size:15px;font-weight:800;color:var(--text);margin-bottom:2px;}
+.ie-desc{font-size:12px;color:var(--text-dim);line-height:1.4;}
+.import-status{background:rgba(39,174,96,.1);border:1.5px solid var(--success);border-radius:11px;padding:12px;font-size:13px;color:var(--success);margin-top:12px;display:none;font-weight:700;text-align:center;}
+.import-status.error{background:rgba(192,57,43,.1);border-color:var(--danger);color:var(--danger);}
+.import-status.show{display:block;}
+.barcode-overlay{position:fixed;inset:0;background:#fff;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab));opacity:0;pointer-events:none;transition:opacity .22s;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.barcode-overlay.open{opacity:1;pointer-events:all;}
+.bc-card-preview{width:min(260px,75vw);aspect-ratio:85.6/53.98;border-radius:18px;position:relative;overflow:hidden;margin-bottom:20px;box-shadow:0 8px 28px rgba(0,0,0,.22);flex-shrink:0;}
+.bc-card-bg{position:absolute;inset:0;background-size:cover;background-position:center;}
+.bc-card-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(145deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 50%,rgba(0,0,0,.30));}
+.bc-card-bg.no-image::before{content:'';position:absolute;inset:0;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='2.5' fill='%23fff'/%3E%3Ccircle cx='5' cy='5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='5' cy='35' r='1.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='35' r='1.5' fill='%23fff'/%3E%3C/svg%3E");}
+.bc-card-inner{position:absolute;inset:0;z-index:2;padding:14px;display:flex;flex-direction:column;justify-content:space-between;}
+.bc-emoji{font-size:24px;}
+.bc-name{font-family:'Playfair Display',serif;font-size:16px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bc-wrap{background:#fff;padding:14px 18px;border-radius:16px;border:2px solid #e8e8e8;margin-bottom:10px;width:100%;max-width:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#barcode-svg{max-width:100%;height:auto;display:block;}
+.bc-code{font-size:12px;color:#888;letter-spacing:2px;margin-bottom:18px;word-break:break-all;text-align:center;}
+.bc-actions{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:300px;}
+.btn-bc-close{background:var(--accent);color:#fff;border:none;border-radius:50px;padding:15px;width:100%;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:transform .14s;}
+.btn-bc-close:active{transform:scale(.95);}
+.btn-bright{background:#f2f2f2;color:#333;border:1.5px solid #ddd;border-radius:50px;padding:12px;width:100%;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+.install-banner{position:fixed;bottom:calc(96px + var(--sab));left:16px;right:16px;background:var(--accent);color:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(58,138,74,.38);z-index:150;transform:translateY(30px);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .3s;max-width:520px;margin:0 auto;}
+.install-banner.show{transform:translateY(0);opacity:1;pointer-events:all;}
+.ib-text{flex:1;font-size:13px;font-weight:700;line-height:1.4;}
+.ib-text small{font-size:11px;font-weight:400;opacity:.85;display:block;}
+.btn-install{background:#fff;color:var(--accent);border:none;border-radius:10px;padding:9px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;}
+.btn-ib-close{background:none;border:none;color:rgba(255,255,255,.75);font-size:20px;cursor:pointer;padding:4px;flex-shrink:0;}
+.toast{position:fixed;bottom:calc(100px + var(--sab));left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#fff;border-radius:50px;padding:11px 22px;font-size:13px;font-weight:700;z-index:1000;opacity:0;transition:opacity .28s,transform .28s;white-space:nowrap;box-shadow:0 4px 16px rgba(58,138,74,.35);pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="offline-bar" id="offline-bar">📵 Sei offline — Simcard funziona comunque!</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">💳</div>
+    <div class="logo-text">Sim<em>card</em></div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openIEModal()" title="Importa / Esporta">⇅</button>
+    <button class="icon-btn" onclick="showAbout()" title="Info">ℹ️</button>
+  </div>
+</header>
+
+<main>
+  <div class="gallery-header">
+    <span class="gallery-title">Le mie tessere</span>
+    <span class="card-count" id="card-count">0</span>
+  </div>
+  <div class="cards-gallery" id="cards-gallery"></div>
+</main>
+
+<button class="fab" onclick="openAddModal()" aria-label="Aggiungi tessera">＋</button>
+
+<!-- MODAL AGGIUNGI -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nuova Tessera 🌱</div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('manual')">✏️ Manuale</button>
+      <button class="tab" onclick="switchTab('scan')">📷 Scansione</button>
+    </div>
+    <div id="tab-manual">
+      <div class="form-group"><label class="form-label">Nome negozio</label><input type="text" class="form-input" id="card-name" placeholder="es. Esselunga, Feltrinelli…" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+      <div class="form-group"><label class="form-label">Codice tessera</label><input type="text" class="form-input" id="card-code" placeholder="es. 1234567890128" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text"></div>
+      <div class="form-group"><label class="form-label">Formato</label>
+        <select class="form-input" id="card-type">
+          <option value="CODE128">Code 128 — universale ✓</option>
+          <option value="EAN13">EAN-13 — 13 cifre</option>
+          <option value="EAN8">EAN-8 — 8 cifre</option>
+          <option value="CODE39">Code 39</option>
+          <option value="ITF14">ITF-14</option>
+        </select>
+      </div>
+    </div>
+    <div id="tab-scan" style="display:none">
+      <div class="scan-result" id="scan-result">✅ Codice: <strong id="scan-code-text"></strong></div>
+      <button type="button" class="btn-scan" id="scan-btn" onclick="toggleScanner()"><span>📷</span><span id="scan-btn-text">Avvia fotocamera</span></button>
+      <div id="scanner-container"></div>
+      <div class="form-group"><label class="form-label">Nome negozio</label><input type="text" class="form-input" id="scan-card-name" placeholder="es. Conad, Unieuro…" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    </div>
+    <div class="form-divider"></div>
+    <div class="form-group">
+      <label class="form-label">🖼️ Immagine sfondo</label>
+      <div class="upload-area" id="upload-area">
+        <input type="file" id="img-input" accept="image/*" onchange="handleImg(event)">
+        <img class="img-preview" id="img-preview" alt="Anteprima">
+        <div class="upload-ph" id="upload-ph"><div class="up-icon">📁</div><div class="up-text">Tocca per scegliere dalla galleria</div><div class="up-sub">JPG · PNG · WEBP — opzionale</div></div>
+        <button type="button" class="btn-rm-img" id="btn-rm-img" onclick="removeImg(event)">✕ Rimuovi</button>
+      </div>
+    </div>
+    <div class="form-divider"></div>
+    <div class="form-group"><label class="form-label">Icona</label><div class="emoji-row" id="emoji-picker"></div></div>
+    <div class="form-group"><label class="form-label">Colore sfondo</label><div class="color-row" id="color-picker"></div></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('add-modal')">Annulla</button>
+      <button type="button" class="btn btn-primary" onclick="saveCard()">Salva</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL I/E -->
+<div class="modal-overlay" id="ie-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Importa &amp; Esporta ⇅</div>
+    <div class="ie-options">
+      <div class="ie-card" onclick="exportCards()"><div class="ie-icon">📤</div><div><div class="ie-title">Esporta tessere</div><div class="ie-desc">Scarica un file .simcard con tutte le tessere</div></div></div>
+      <div class="ie-card" onclick="document.getElementById('import-input').click()"><div class="ie-icon">📥</div><div><div class="ie-title">Importa tessere</div><div class="ie-desc">Carica un file .simcard — duplicati saltati</div></div><input type="file" id="import-input" accept=".simcard,.json" style="display:none" onchange="importCards(event)"></div>
+      <div class="ie-card" onclick="confirmClearAll()" style="border-color:rgba(192,57,43,.2)"><div class="ie-icon" style="background:linear-gradient(135deg,#e74c3c,#c0392b)">🗑️</div><div><div class="ie-title" style="color:var(--danger)">Cancella tutto</div><div class="ie-desc">Elimina definitivamente tutte le tessere</div></div></div>
+    </div>
+    <div class="import-status" id="import-status"></div>
+    <div class="btn-row"><button type="button" class="btn btn-secondary" onclick="closeModal('ie-modal')">Chiudi</button></div>
+  </div>
+</div>
+
+<!-- BARCODE VIEW -->
+<div class="barcode-overlay" id="barcode-overlay">
+  <div class="bc-card-preview"><div class="bc-card-bg" id="bc-bg"></div><div class="bc-card-inner"><div class="bc-emoji" id="bc-emoji"></div><div class="bc-name" id="bc-name"></div></div></div>
+  <div class="bc-wrap"><svg id="barcode-svg"></svg></div>
+  <div class="bc-code" id="bc-code"></div>
+  <div class="bc-actions">
+    <button type="button" class="btn-bc-close" onclick="closeBarcode()">✕ Chiudi</button>
+    <button type="button" class="btn-bright" id="btn-bright" onclick="toggleBright()">☀️ Schermo luminoso: OFF</button>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="ib-text">Installa Simcard<small>Funziona offline · Icona nella home</small></div>
+  <button type="button" class="btn-install" onclick="installPWA()">Installa</button>
+  <button type="button" class="btn-ib-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+'use strict';
+const KEY='simcard_v1',VER='1.3',EXT='.simcard';
+let cards=[],selEmoji='🏪',selColor='#4caf50';
+let imgData=null,scanActive=false,qr=null,tab='manual';
+let bright=false,wl=null,deferredInstall=null,toastTmr;
+try{cards=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){cards=[];}
+const EMOJIS=['🏪','🛒','💊','📚','🎬','🍕','☕','👗','💻','🏋️','✈️','🐾','🌿','🎮','💄','🧴'];
+const COLORS=['#4caf50','#2e7d32','#66bb6a','#26a69a','#1565c0','#7b1fa2','#f57f17','#c62828','#4e342e','#37474f','#ad1457','#558b2f'];
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(cards));}catch(e){toast('⚠️ Spazio insufficiente');}}
+function render(){
+  const g=document.getElementById('cards-gallery');
+  document.getElementById('card-count').textContent=cards.length;
+  if(!cards.length){g.innerHTML='<div class="empty-state"><span class="empty-leaf">🌿</span><h2>Nessuna tessera</h2><p>Aggiungi le tue tessere fedeltà<br>per averle sempre a portata di mano.</p></div>';return;}
+  g.innerHTML='';
+  cards.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='loyalty-card';d.tabIndex=0;d.style.animationDelay=Math.min(i*.06,.3)+'s';
+    const bg=c.image?`background-image:url('${c.image}');background-color:${c.color||'#4caf50'};`:`background-color:${c.color||'#4caf50'};`;
+    const ni=c.image?'':' no-image';
+    d.innerHTML=`<div class="card-bg${ni}" style="${bg}"></div><div class="card-content"><div class="card-top"><span class="card-emoji">${c.emoji||'🏪'}</span><button class="card-delete-btn" type="button">✕</button></div><div class="card-bottom"><div class="card-name">${esc(c.name)}</div><div class="card-code-preview">${mask(c.code)}</div></div></div>`;
+    d.addEventListener('click',e=>{if(e.target.closest('.card-delete-btn'))return;showBC(c);});
+    d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showBC(c);}});
+    d.querySelector('.card-delete-btn').addEventListener('click',e=>{e.stopPropagation();delCard(i);});
+    let pt;
+    d.addEventListener('touchstart',()=>{pt=setTimeout(()=>{d.classList.add('show-delete');if(navigator.vibrate)navigator.vibrate(30);},480);},{passive:true});
+    d.addEventListener('touchend',()=>clearTimeout(pt));
+    d.addEventListener('touchmove',()=>clearTimeout(pt),{passive:true});
+    g.appendChild(d);
+  });
+}
+const mask=c=>!c?'':c.length<=6?c:c.slice(0,3)+' ··· '+c.slice(-3);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function buildPickers(){
+  const ep=document.getElementById('emoji-picker');ep.innerHTML='';
+  EMOJIS.forEach(em=>{const b=document.createElement('button');b.type='button';b.className='emoji-btn'+(em===selEmoji?' selected':'');b.textContent=em;b.onclick=()=>{selEmoji=em;ep.querySelectorAll('.emoji-btn').forEach(x=>x.classList.toggle('selected',x.textContent===em));};ep.appendChild(b);});
+  const cp=document.getElementById('color-picker');cp.innerHTML='';
+  COLORS.forEach(col=>{const b=document.createElement('button');b.type='button';b.className='color-btn'+(col===selColor?' selected':'');b.style.background=col;b.onclick=()=>{selColor=col;cp.querySelectorAll('.color-btn').forEach(x=>x.classList.toggle('selected',x.style.background===col));};cp.appendChild(b);});
+}
+function handleImg(e){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const MAX=500;let{width:w,height:h}=img;if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);imgData=cv.toDataURL('image/jpeg',.78);URL.revokeObjectURL(url);document.getElementById('img-preview').src=imgData;document.getElementById('img-preview').style.display='block';document.getElementById('upload-ph').style.display='none';document.getElementById('btn-rm-img').style.display='inline-block';};
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('❌ Immagine non valida');};img.src=url;
+}
+function removeImg(e){if(e)e.stopPropagation();imgData=null;try{document.getElementById('img-input').value='';}catch(err){}document.getElementById('img-preview').style.display='none';document.getElementById('img-preview').src='';document.getElementById('upload-ph').style.display='block';document.getElementById('btn-rm-img').style.display='none';}
+function openAddModal(){['card-name','card-code','scan-card-name'].forEach(id=>document.getElementById(id).value='');document.getElementById('scan-result').classList.remove('show');document.getElementById('card-type').value='CODE128';removeImg();selEmoji='🏪';selColor=COLORS[0];buildPickers();switchTab('manual');window._sc=null;openModal('add-modal');setTimeout(()=>document.getElementById('card-name').focus(),380);}
+function openIEModal(){const s=document.getElementById('import-status');s.className='import-status';s.textContent='';try{document.getElementById('import-input').value='';}catch(e){}openModal('ie-modal');}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(id){if(id==='add-modal')stopScan();document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeModal(o.id);}));
+function switchTab(t){tab=t;document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',(i===0&&t==='manual')||(i===1&&t==='scan')));document.getElementById('tab-manual').style.display=t==='manual'?'block':'none';document.getElementById('tab-scan').style.display=t==='scan'?'block':'none';if(t==='manual')stopScan();}
+function toggleScanner(){scanActive?stopScan():startScan();}
+function startScan(){if(typeof Html5Qrcode==='undefined'){toast('⚠️ Scanner non disponibile');return;}qr=new Html5Qrcode('scanner-container');qr.start({facingMode:'environment'},{fps:10,qrbox:{width:Math.min(240,window.innerWidth-80),height:130}},code=>{stopScan();window._sc=code;document.getElementById('scan-code-text').textContent=code;document.getElementById('scan-result').classList.add('show');if(navigator.vibrate)navigator.vibrate([60,40,60]);},()=>{}).then(()=>{scanActive=true;document.getElementById('scan-btn-text').textContent='Ferma fotocamera';}).catch(()=>toast('❌ Fotocamera non disponibile'));}
+function stopScan(){if(qr&&scanActive){qr.stop().catch(()=>{});qr=null;}scanActive=false;document.getElementById('scan-btn-text').textContent='Avvia fotocamera';}
+function saveCard(){
+  let name,code,type;
+  if(tab==='manual'){name=document.getElementById('card-name').value.trim();code=document.getElementById('card-code').value.trim().replace(/\s/g,'');type=document.getElementById('card-type').value;}
+  else{name=document.getElementById('scan-card-name').value.trim();code=(window._sc||'').replace(/\s/g,'');type='CODE128';}
+  if(!name){toast('⚠️ Inserisci il nome del negozio');return;}
+  if(!code){toast('⚠️ Inserisci o scansiona il codice');return;}
+  if(type==='EAN13'&&!/^\d{13}$/.test(code)){toast('⚠️ EAN-13: servono 13 cifre');return;}
+  if(type==='EAN8'&&!/^\d{8}$/.test(code)){toast('⚠️ EAN-8: servono 8 cifre');return;}
+  if(typeof JsBarcode!=='undefined'){try{JsBarcode(document.createElementNS('http://www.w3.org/2000/svg','svg'),code,{format:type});}catch(e){toast('⚠️ Codice non valido per il formato');return;}}
+  cards.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),name,code,type,emoji:selEmoji,color:selColor,image:imgData,addedAt:Date.now()});
+  persist();render();closeModal('add-modal');toast('✅ Tessera aggiunta!');
+}
+function delCard(i){if(!confirm(`Eliminare "${cards[i]?.name}"?`))return;cards.splice(i,1);persist();render();toast('🗑️ Tessera eliminata');}
+function exportCards(){if(!cards.length){toast('⚠️ Nessuna tessera');return;}const blob=new Blob([JSON.stringify({app:'Simcard',version:VER,exportedAt:new Date().toISOString(),count:cards.length,cards},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`simcard-${new Date().toISOString().slice(0,10)}${EXT}`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);toast(`📤 Esportate ${cards.length} tessere`);}
+function importCards(e){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader(),s=document.getElementById('import-status');r.onload=ev=>{try{const d=JSON.parse(ev.target.result);const list=Array.isArray(d)?d:(d.cards||[]);if(!Array.isArray(list))throw new Error('Formato non riconosciuto');const valid=list.filter(c=>c&&c.name&&c.code);if(!valid.length)throw new Error('Nessuna tessera valida');let added=0;valid.forEach(c=>{if(!cards.some(x=>x.name===c.name&&x.code===c.code)){cards.push({...c,id:c.id||(Date.now().toString(36)+Math.random().toString(36).slice(2))});added++;}});persist();render();s.className='import-status show';s.textContent=`✅ ${added} tessere importate (${valid.length-added} già presenti)`;toast(`📥 ${added} tessere importate`);}catch(err){s.className='import-status error show';s.textContent=`❌ ${err.message}`;}};r.onerror=()=>{s.className='import-status error show';s.textContent='❌ Errore lettura file';};r.readAsText(f,'UTF-8');try{e.target.value='';}catch(err){}}
+function confirmClearAll(){if(!cards.length){toast('Nessuna tessera');return;}if(!confirm(`Eliminare tutte le ${cards.length} tessere?`))return;cards=[];persist();render();closeModal('ie-modal');toast('🗑️ Cancellato tutto');}
+function showBC(c){
+  document.getElementById('bc-emoji').textContent=c.emoji||'🏪';
+  document.getElementById('bc-name').textContent=c.name;
+  document.getElementById('bc-code').textContent=c.code;
+  const bg=document.getElementById('bc-bg');bg.style.backgroundColor=c.color||'#4caf50';bg.style.backgroundImage=c.image?`url('${c.image}')`:'none';bg.className='bc-card-bg'+(c.image?'':' no-image');
+  const svg=document.getElementById('barcode-svg');svg.innerHTML='';
+  if(typeof JsBarcode!=='undefined'){try{JsBarcode(svg,c.code,{format:c.type||'CODE128',width:2,height:88,displayValue:false,background:'#ffffff',lineColor:'#111111',margin:4});}catch(e){try{JsBarcode(svg,c.code,{format:'CODE128',width:2,height:88,displayValue:false,background:'#fff',lineColor:'#111',margin:4});}catch(e2){svg.setAttribute('viewBox','0 0 200 60');svg.innerHTML='<text x="100" y="35" text-anchor="middle" fill="#c0392b" font-size="13" font-family="sans-serif">Formato non supportato</text>';}}}
+  bright=false;document.body.classList.remove('bright');document.getElementById('btn-bright').textContent='☀️ Schermo luminoso: OFF';
+  document.getElementById('barcode-overlay').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeBarcode(){document.getElementById('barcode-overlay').classList.remove('open');document.body.style.overflow='';document.body.classList.remove('bright');bright=false;releaseWL();}
+async function toggleBright(){bright=!bright;document.body.classList.toggle('bright',bright);document.getElementById('btn-bright').textContent=bright?'🌙 Schermo luminoso: ON':'☀️ Schermo luminoso: OFF';if(bright){try{if('wakeLock'in navigator){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null);}}catch(e){}}else releaseWL();}
+function releaseWL(){if(wl){wl.release();wl=null;}}
+document.addEventListener('visibilitychange',async()=>{if(bright&&document.visibilityState==='visible')try{if('wakeLock'in navigator)wl=await navigator.wakeLock.request('screen');}catch(e){}});
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTmr);toastTmr=setTimeout(()=>t.classList.remove('show'),2800);}
+function showAbout(){alert(`Simcard 💳  v${VER}\n\nGestisci le tessere fedeltà con immagini personali.\n\n• Dati salvati solo sul tuo dispositivo\n• Esporta per fare backup\n• Funziona offline`);}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('barcode-overlay').classList.contains('open')){closeBarcode();return;}if(document.getElementById('add-modal').classList.contains('open')){closeModal('add-modal');return;}if(document.getElementById('ie-modal').classList.contains('open')){closeModal('ie-modal');return;}});
+function chkOnline(){document.getElementById('offline-bar').classList.toggle('show',!navigator.onLine);}
+window.addEventListener('online',chkOnline);window.addEventListener('offline',chkOnline);chkOnline();
+
+/* ── PWA INSTALL ── */
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstall=e;
+  if(!window.matchMedia('(display-mode: standalone)').matches&&!sessionStorage.getItem('ib-dismissed')){
+    setTimeout(()=>document.getElementById('install-banner').classList.add('show'),1500);
+  }
+});
+async function installPWA(){if(!deferredInstall)return;deferredInstall.prompt();const{outcome}=await deferredInstall.userChoice;deferredInstall=null;dismissInstall();if(outcome==='accepted')toast('🎉 Simcard installata!');}
+function dismissInstall(){document.getElementById('install-banner').classList.remove('show');sessionStorage.setItem('ib-dismissed','1');}
+window.addEventListener('appinstalled',()=>{dismissInstall();toast('🎉 Installata con successo!');deferredInstall=null;});
+
+/* ── SERVICE WORKER ── */
+if('serviceWorker'in navigator){
+  window.addEventListener('load',()=>{
+    // Usa path relativo: funziona su qualsiasi sottocartella
+    navigator.serviceWorker.register('./sw.js')
+      .then(r=>console.log('[SW] registrato, scope:',r.scope))
+      .catch(e=>console.error('[SW] errore:',e));
+  });
+}
+render();
+</script>
+</body>
+</html>

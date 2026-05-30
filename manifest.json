@@ -1,0 +1,32 @@
+{
+  "name": "Simcard – Tessere Fedeltà",
+  "short_name": "Simcard",
+  "description": "Gestisci le tue tessere fedeltà con codici a barre sempre pronti.",
+  "start_url": "/SIMCARD/",
+  "scope": "/SIMCARD/",
+  "display": "standalone",
+  "background_color": "#eef7ee",
+  "theme_color": "#3a8a4a",
+  "orientation": "portrait-primary",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "/SIMCARD/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/SIMCARD/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/SIMCARD/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
